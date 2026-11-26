@@ -93,6 +93,7 @@ void add_entry() {
 
 
 //Sanjida's code - Search Entry, Edit Entry, Delete Entry
+
 void search_entries() {
     struct Entry e;
     char word[100];
