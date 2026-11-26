@@ -91,13 +91,11 @@ void add_entry() {
     printf("Entry saved (%s)\n", e.date);
 }
 
-
-//Sanjida's code - Search Entry, Edit Entry, Delete Entry
+// Sanjida's code - Search Entry, Edit Entry, Delete Entry
 
 void search_entries() {
     struct Entry e;
     char word[100];
-
     int mode, no = 0, found = 0;
 
     FILE *fp = fopen(DIARY_FILE, "rb");
@@ -107,10 +105,9 @@ void search_entries() {
         return;
     }
 
-    printf("1. Search by date (e.g., 17-10-2026 or 10-2026)\n");
-    printf("2. Search by keyword (in title or content)\n");
+    printf("1. Search by date\n");
+    printf("2. Search by keyword\n");
     printf("Enter your choice: ");
-
     mode = read_int();
 
     if (mode != 1 && mode != 2) {
@@ -119,7 +116,7 @@ void search_entries() {
         return;
     }
 
-    printf("Enter your search term: ");
+    printf("Enter search term: ");
     read_line(word, sizeof(word));
 
     if (strlen(word) == 0) {
@@ -128,20 +125,13 @@ void search_entries() {
         return;
     }
 
-    while (fread(&e, sizeof(struct Entry), 1, fp) == 1) {
+    while (fread(&e, sizeof(e), 1, fp) == 1) {
         no++;
-
         crypt_entry(&e);
 
-        int match;
-
-        if (mode == 1)
-            match = (strstr(e.date, word) != NULL);
-        else
-            match = contains_ignore_case(e.title, word) ||
-                    contains_ignore_case(e.content, word);
-
-        if (match) {
+        if ((mode == 1 && strstr(e.date, word)) ||
+            (mode == 2 && (contains_ignore_case(e.title, word) ||
+                           contains_ignore_case(e.content, word)))) {
             print_entry(no, &e);
             found++;
         }
@@ -150,19 +140,16 @@ void search_entries() {
     fclose(fp);
 
     if (found == 0)
-        printf("\nNo matching entries found.\n");
+        printf("No matching entries found.\n");
     else
-        printf("\n%d matching entries found.\n", found);
+        printf("%d matching entries found.\n", found);
 }
 
 
 void edit_entry() {
-    int total = count_entries();
-    int n, i = 0;
-
     struct Entry e;
-
-    char newtitle[50], newcontent[500];
+    char title[50], content[500];
+    int total = count_entries(), n, i = 0;
 
     FILE *in, *out;
 
@@ -173,14 +160,11 @@ void edit_entry() {
 
     view_entries();
 
-    printf("\nWhich entry do you want to edit (1-%d, 0 = cancel): ", total);
-
+    printf("Enter entry number to edit (0 = cancel): ");
     n = read_int();
 
-    if (n == 0) {
-        printf("Operation cancelled.\n");
+    if (n == 0)
         return;
-    }
 
     if (n < 1 || n > total) {
         printf("Invalid entry number!\n");
@@ -191,53 +175,34 @@ void edit_entry() {
     out = fopen(TEMP_FILE, "wb");
 
     if (in == NULL || out == NULL) {
-        printf("Unable to open the file!\n");
-
-        if (in)
-            fclose(in);
-
-        if (out)
-            fclose(out);
-
+        printf("Unable to open file!\n");
+        if (in) fclose(in);
+        if (out) fclose(out);
         return;
     }
 
-    while (fread(&e, sizeof(struct Entry), 1, in) == 1) {
+    while (fread(&e, sizeof(e), 1, in) == 1) {
         i++;
 
         if (i == n) {
-
-
             crypt_entry(&e);
 
-            printf("\nEnter new title (press Enter to keep the old one)\n[%s]: ",
-                   e.title);
+            printf("New title [%s]: ", e.title);
+            read_line(title, sizeof(title));
 
-            read_line(newtitle, sizeof(newtitle));
+            printf("New content [%s]: ", e.content);
+            read_line(content, sizeof(content));
 
-            printf("Enter new content (press Enter to keep the old one)\n[%s]: ",
-                   e.content);
+            if (strlen(title) > 0)
+                strcpy(e.title, title);
 
-            read_line(newcontent, sizeof(newcontent));
+            if (strlen(content) > 0)
+                strcpy(e.content, content);
 
-            struct Entry ne;
-
-            memset(&ne, 0, sizeof(ne));
-
-            strcpy(ne.date, e.date);
-
-            strcpy(ne.title,
-                   strlen(newtitle) ? newtitle : e.title);
-
-            strcpy(ne.content,
-                   strlen(newcontent) ? newcontent : e.content);
-
-            crypt_entry(&ne);
-
-            e = ne;
+            crypt_entry(&e);
         }
 
-        fwrite(&e, sizeof(struct Entry), 1, out);
+        fwrite(&e, sizeof(e), 1, out);
     }
 
     fclose(in);
@@ -246,14 +211,15 @@ void edit_entry() {
     remove(DIARY_FILE);
     rename(TEMP_FILE, DIARY_FILE);
 
-    printf("\nEntry updated successfully!\n");
+    printf("Entry updated successfully!\n");
 }
 
+
 void delete_entry() {
-    int total = count_entries();
-    int n, i = 0;
-    char ans[10];
     struct Entry e;
+    char ans[10];
+    int total = count_entries(), n, i = 0;
+
     FILE *in, *out;
 
     if (total == 0) {
@@ -263,49 +229,40 @@ void delete_entry() {
 
     view_entries();
 
-    printf("\nWhich entry do you want to delete (1-%d, 0 = cancel): ",
-           total);
+    printf("Enter entry number to delete (0 = cancel): ");
     n = read_int();
 
-    if (n == 0) {
-        printf("Operation cancelled.\n");
+    if (n == 0)
         return;
-    }
 
     if (n < 1 || n > total) {
-        printf("Invalid number!\n");
+        printf("Invalid entry number!\n");
         return;
     }
 
-    printf("Are you sure you want to delete entry #%d? (y/n): ", n);
+    printf("Are you sure? (y/n): ");
     read_line(ans, sizeof(ans));
 
     if (ans[0] != 'y' && ans[0] != 'Y') {
         printf("Entry was not deleted.\n");
         return;
     }
-  in = fopen(DIARY_FILE, "rb");
+
+    in = fopen(DIARY_FILE, "rb");
     out = fopen(TEMP_FILE, "wb");
 
     if (in == NULL || out == NULL) {
-        printf("Unable to open the file!\n");
-
-        if (in)
-            fclose(in);
-
-        if (out)
-            fclose(out);
-
+        printf("Unable to open file!\n");
+        if (in) fclose(in);
+        if (out) fclose(out);
         return;
     }
 
-    while (fread(&e, sizeof(struct Entry), 1, in) == 1) {
+    while (fread(&e, sizeof(e), 1, in) == 1) {
         i++;
 
-    
-        if (i != n) {
-            fwrite(&e, sizeof(struct Entry), 1, out);
-        }
+        if (i != n)
+            fwrite(&e, sizeof(e), 1, out);
     }
 
     fclose(in);
@@ -316,6 +273,7 @@ void delete_entry() {
 
     printf("Entry deleted successfully!\n");
 }
+
 
 
 //Elma's code - main()
