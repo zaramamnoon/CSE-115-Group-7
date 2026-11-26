@@ -57,7 +57,7 @@ void save_password(const char *pass) {  //password is declared as a constant
 } //modules to load, change password etc is yet remaining to be written
 
 
-//Juthi's code - Add Entry
+//Juthi's code - Add Entry,View Entry
 /* ---------- Add ---------- */
 void add_entry() {
     struct Entry e;
@@ -89,6 +89,13 @@ void add_entry() {
     fclose(fp);
 
     printf("Entry saved (%s)\n", e.date);
+}
+
+
+/* ---------- View ---------- */
+void view_entries() {
+    struct Entry e;
+    int count = 0;
 }
 
 // Sanjida's code - Search Entry, Edit Entry, Delete Entry
