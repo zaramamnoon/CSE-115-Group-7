@@ -96,6 +96,13 @@ void add_entry() {
 void view_entries() {
     struct Entry e;
     int count = 0;
+    FILE *fp = fopen(DIARY_FILE, "rb");
+
+    if (fp == NULL) {
+        printf("No entries found.\n");
+        return;
+    }
+    fclose(fp);
 }
 
 // Sanjida's code - Search Entry, Edit Entry, Delete Entry
