@@ -102,6 +102,9 @@ void view_entries() {
         printf("No entries found.\n");
         return;
     }
+    while (fread(&e, sizeof(struct Entry), 1, fp) == 1) {
+        count++;
+    }
     fclose(fp);
 }
 
