@@ -103,6 +103,7 @@ void view_entries() {
         return;
     }
     while (fread(&e, sizeof(struct Entry), 1, fp) == 1) {
+        crypt_entry(&e);   /* decrypt */
         count++;
     }
     fclose(fp);
