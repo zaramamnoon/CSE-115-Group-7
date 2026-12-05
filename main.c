@@ -108,6 +108,9 @@ void view_entries() {
         print_entry(count, &e);
     }
     fclose(fp);
+
+    if (count == 0) printf("No entries found.\n");
+    else printf("\nTotal entries: %d\n", count);
 }
 
 // Sanjida's code - Search Entry, Edit Entry, Delete Entry
