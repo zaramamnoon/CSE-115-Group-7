@@ -34,11 +34,14 @@ Project Objectives:
 5. Develop basic searching, editing, and deleting operations.
 6. Explore a simple encryption and password-protection mechanism.
 
-Group members:
-1. Jannati Anisha Bonna - 2633012642
-2. Zara Mamnoon - 2633348642
-3. Jinnat Jahan Juthi - 2633619042
-4. Sanjida Rahman Barsha - 2631266042
-5. Elma Shahrin Khan - 2631487042
+### Group Members :
+
+| **Name** | **Student ID** | 
+|:---|:---:|
+| Jannati Anisha Bonna | 2633012642 | |
+| Zara Mamnoon | 2633348642 | |
+| Jinnat Jahan Juthi | 2633619042 | |
+| Sanjida Rahman Barsha | 2631266042 | |
+| Elma Shahrin Khan | 2631487042 | |
 
 
