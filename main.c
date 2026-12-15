@@ -19,7 +19,7 @@ struct Entry {
 };
 
 //Jannati's code
-void clear_screen() { //clears the console screen
+void clear_screen() {
 #ifdef _WIN32
     system("cls");
 #else
@@ -27,18 +27,86 @@ void clear_screen() { //clears the console screen
 #endif
 }
 
-int read_int() { //take input; remove leftover; return number
-    int n;
-    printf("Enter a number: ");
-    scanf("%d", &n);
-    getchar(); 
-    return n;
+void read_line(char *buf, int size) {
+    if (fgets(buf, size, stdin) == NULL) {
+        exit(0);
+    }
+
+    if (strchr(buf, '\n') == NULL) {
+
+              int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF) { }
+    } else {
+        buf[strcspn(buf, "\n")] = '\0';
+    }
 }
-void pause_screen(){
-    char ch;
-    printf("\nPress Enter to go back");
-    ch = getchar();
+
+int read_int() {
+    char buf[20];
+    read_line(buf, sizeof(buf));
+    return atoi(buf);
 }
+
+void pause_screen() {
+    char buf[10];
+    printf("\nPress Enter to go back...");
+    read_line(buf, sizeof(buf));
+}
+
+void encrypt_decrypt(char *text) {
+    int len = strlen(text);
+
+    for (int i = 0; i < len; i++) {
+        text[i] = text[i] ^ KEY;
+    }
+}
+
+
+void crypt_entry(struct Entry *e) {
+    encrypt_decrypt(e->title);
+    encrypt_decrypt(e->content);
+}
+
+int contains_ignore_case(const char *text, const char *word) {
+    char t[600], w[600];
+    int i;
+
+    for (i = 0; text[i] && i < 599; i++)
+        t[i] = tolower((unsigned char)text[i]);
+
+    t[i] = '\0';
+
+    for (i = 0; word[i] && i < 599; i++)
+        w[i] = tolower((unsigned char)word[i]);
+
+    w[i] = '\0';
+
+    return strstr(t, w) != NULL;
+}
+
+int count_entries() {
+    FILE *fp = fopen(DIARY_FILE, "rb");
+    struct Entry e;
+    int count = 0;
+
+    if (fp == NULL)
+        return 0;
+
+    while (fread(&e, sizeof(struct Entry), 1, fp) == 1)
+        count++;
+
+    fclose(fp);
+    return count;
+}
+
+void print_entry(int no, struct Entry *e) {
+    printf("\n----------------------------------------\n");
+    printf("#%d  |  %s\n", no, e->date);
+    printf("Title  : %s\n", e->title);
+    printf("Content: %s\n", e->content);
+}
+
+
 
 //Zara's code - LOGIN
 void save_password(const char *pass) {  //password is declared as a constant
