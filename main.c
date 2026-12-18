@@ -182,7 +182,7 @@ void view_entries() {
 }
 
 // Sanjida's code - Search Entry, Edit Entry, Delete Entry
-
+//Search Entry
 void search_entries() {
     struct Entry e;
     char word[100];
@@ -235,7 +235,7 @@ void search_entries() {
         printf("%d matching entries found.\n", found);
 }
 
-
+//Edit Entry
 void edit_entry() {
     struct Entry e;
     char title[50], content[500];
@@ -304,7 +304,7 @@ void edit_entry() {
     printf("Entry updated successfully!\n");
 }
 
-
+//Delete Entry
 void delete_entry() {
     struct Entry e;
     char ans[10];
