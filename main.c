@@ -122,7 +122,125 @@ void save_password(const char *pass) {  //password is declared as a constant
     }
     fwrite(buf, sizeof(buf), 1, fp);
     fclose(fp);
-} //modules to load, change password etc is yet remaining to be written
+} 
+
+/* Loads and decrypts the saved password.
+   Returns 1 if successful, or 0 if the password cannot be loaded. */
+
+int load_password(char *out) {
+    FILE *fp = fopen(PASS_FILE, "rb");
+
+    if (fp == NULL)
+        return 0;
+
+    memset(out, 0, PASS_LEN);
+
+    if (fread(out, PASS_LEN, 1, fp) != 1) {
+        fclose(fp);
+        return 0;
+    }
+
+    fclose(fp);
+
+    out[PASS_LEN - 1] = '\0';
+
+    encrypt_decrypt(out);
+
+    return 1;
+}
+
+/* Returns 1 if login is successful, or 0 otherwise. */
+
+int login() {
+    char saved[PASS_LEN], input[PASS_LEN], again[PASS_LEN];
+
+    if (!load_password(saved)) {
+
+        /* First-time setup: create a new password. */
+
+        printf("=== First-Time Setup ===\n");
+
+        while (1) {
+            printf("Set a new password (at least 4 characters): ");
+            read_line(input, sizeof(input));
+
+            if (strlen(input) < 4) {
+                printf("Password is too short!\n");
+                continue;
+            }
+
+            printf("Enter the password again: ");
+            read_line(again, sizeof(again));
+
+            if (strcmp(input, again) != 0) {
+                printf("Passwords do not match. Please try again.\n");
+                continue;
+            }
+
+            break;
+        }
+
+        save_password(input);
+
+        printf("Password set successfully!\n");
+
+        return 1;
+    }
+
+    for (int tries = 1; tries <= MAX_TRIES; tries++) {
+        printf("Enter password: ");
+        read_line(input, sizeof(input));
+
+        if (strcmp(input, saved) == 0) {
+            printf("Login successful!\n");
+            return 1;
+        }
+
+        printf("Incorrect password! (%d/%d)\n", tries, MAX_TRIES);
+    }
+
+    return 0;
+}
+
+/* Allows the user to change the existing password. */
+
+void change_password() {
+    char saved[PASS_LEN], old[PASS_LEN], p1[PASS_LEN], p2[PASS_LEN];
+
+    if (!load_password(saved)) {
+        printf("Password file not found.\n");
+        return;
+    }
+
+    printf("Enter old password: ");
+    read_line(old, sizeof(old));
+
+    if (strcmp(old, saved) != 0) {
+        printf("Incorrect password!\n");
+        return;
+    }
+
+    printf("Enter new password (at least 4 characters): ");
+    read_line(p1, sizeof(p1));
+
+    if (strlen(p1) < 4) {
+        printf("Password is too short!\n");
+        return;
+    }
+
+    printf("Confirm new password: ");
+    read_line(p2, sizeof(p2));
+
+    if (strcmp(p1, p2) != 0) {
+        printf("Passwords do not match.\n");
+        return;
+    }
+
+    save_password(p1);
+
+    printf("Password changed successfully!\n");
+}
+
 
 
 //Juthi's code - Add Entry,View Entry
