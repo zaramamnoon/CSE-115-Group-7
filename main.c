@@ -489,7 +489,7 @@ int main() {
     int choice;
 
     if (!login()) {
-        printf("\nThe password has been entered incorrectly too many times. Program closed.\n");
+        printf("\nToo many incorrect password attempts. Exiting program.\n");
         return 1;
     }
     pause_screen();
